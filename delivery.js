@@ -103,7 +103,9 @@
 
     function normalizePhone(raw) {
         let digits = String(raw || '').replace(/[^\d]/g, '');
-        if (digits.startsWith('58') && digits.length >= 12) {
+        if (digits.startsWith('580') && digits.length >= 13) {
+            digits = digits.slice(2);
+        } else if (digits.startsWith('58') && digits.length >= 12) {
             digits = '0' + digits.slice(2);
         } else if (digits.length === 10 && digits.startsWith('4')) {
             digits = '0' + digits;
@@ -305,7 +307,7 @@
 .tph-del-gps-btn:hover:not(:disabled){background:#f05a18;}
 .tph-del-gps-btn:disabled{opacity:0.75;cursor:wait;}
 .tph-del-gps-btn svg{width:17px;height:17px;fill:currentColor;flex-shrink:0;}
-.tph-del-map-wrap{position:relative;width:100%;height:200px;border-radius:11px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:#0c0d12;}
+.tph-del-map-wrap{position:relative;isolation:isolate;z-index:1;width:100%;height:200px;border-radius:11px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:#0c0d12;}
 .tph-del-map-canvas{width:100%;height:100%;z-index:1;}
 .tph-del-map-recenter{position:absolute;top:8px;right:8px;z-index:500;width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(15,15,22,0.9);color:#ff6a00;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.45);}
 .tph-del-map-recenter:hover{background:#ff6a00;color:#fff;}
@@ -338,14 +340,22 @@
 .tph-del-foot-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px;}
 .tph-del-clear-btn{background:transparent;border:none;color:#9ca3af;font-size:11.5px;cursor:pointer;text-decoration:underline;padding:2px 0;font-family:inherit;}
 .tph-del-clear-btn:hover{color:#ffffff;}
-.cart-footer.tph-drawer-expanded{max-height:calc(100% - 135px);overflow-y:auto;overscroll-behavior:contain;gap:10px;padding:14px 18px;background:#0d0e14;}
+#cartDrawer.cart-drawer{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:rgba(12,12,16,0.96);}
+#cartDrawer .cart-header{position:sticky;top:0;z-index:25;background:#0e0e14;flex-shrink:0;}
+#cartDrawer .cart-body{flex:0 0 auto;overflow:visible;padding:16px 18px 8px;}
+#cartDrawer .cart-footer{flex:0 0 auto;margin-top:auto;overflow:visible;max-height:none;border-top:none;background:transparent;padding:8px 18px 24px;gap:12px;}
+@media (max-width:768px){
+  #cartDrawer.cart-drawer{height:88vh;max-height:88dvh;}
+}
 @media (max-width:600px){
   .tph-del-trigger{padding:10px 11px;font-size:12.5px;gap:6px;}
   .tph-del-trig-tag{max-width:175px;font-size:10.5px;padding:2px 7px;}
   .tph-del-form-grid{grid-template-columns:1fr;}
   .tph-del-input,.tph-del-select{font-size:16px;padding:10px;}
   .tph-del-map-wrap{height:185px;}
-  .cart-footer.tph-drawer-expanded{max-height:calc(100% - 120px);padding:12px 14px;}
+  #cartDrawer .cart-header{padding:16px;}
+  #cartDrawer .cart-body{padding:12px 14px 6px;}
+  #cartDrawer .cart-footer{padding:6px 14px 20px;gap:10px;}
 }`;
         const styleEl = document.createElement('style');
         styleEl.id = 'tph-delivery-styles';
@@ -370,7 +380,11 @@
             const existingScript = document.getElementById('tph-leaflet-js');
             if (existingScript) {
                 existingScript.addEventListener('load', () => resolve(global.L));
-                existingScript.addEventListener('error', reject);
+                existingScript.addEventListener('error', () => {
+                    leafletPromise = null;
+                    existingScript.remove();
+                    reject(new Error('Error cargando Leaflet local'));
+                });
                 return;
             }
             const script = document.createElement('script');
@@ -379,9 +393,17 @@
             script.async = true;
             script.onload = () => {
                 if (global.L) resolve(global.L);
-                else reject(new Error('Leaflet no pudo inicializar'));
+                else {
+                    leafletPromise = null;
+                    script.remove();
+                    reject(new Error('Leaflet no pudo inicializar'));
+                }
             };
-            script.onerror = () => reject(new Error('Error cargando Leaflet local'));
+            script.onerror = () => {
+                leafletPromise = null;
+                script.remove();
+                reject(new Error('Error cargando Leaflet local'));
+            };
             document.head.appendChild(script);
         });
         return leafletPromise;
@@ -410,12 +432,17 @@
         };
     }
 
-    function syncDrawerClass(inst) {
+    function hydrateShippingFromDraft(inst) {
+        if (!inst) return;
+        const fresh = loadDraftShipping();
+        inst.shipping = fresh;
         if (!inst.containerEl) return;
-        const footer = inst.containerEl.closest('.cart-footer');
-        if (footer) {
-            footer.classList.toggle('tph-drawer-expanded', Boolean(inst.isExpanded));
-        }
+        Object.keys(fresh).forEach((key) => {
+            const el = inst.containerEl.querySelector(`[data-ship="${key}"]`);
+            if (el && el.value !== (fresh[key] || '')) {
+                el.value = fresh[key] || '';
+            }
+        });
     }
 
     function notifyChange(inst) {
@@ -436,7 +463,6 @@
 
         trigger.setAttribute('aria-expanded', inst.isExpanded ? 'true' : 'false');
         body.hidden = !inst.isExpanded;
-        syncDrawerClass(inst);
 
         const tabs = inst.containerEl.querySelectorAll('.tph-del-tab');
         tabs.forEach((btn) => {
@@ -682,8 +708,11 @@
 
     function setMode(inst, nextMode) {
         inst.isExpanded = true;
-        inst.mode = inst.mode === nextMode ? nextMode : nextMode;
+        inst.mode = nextMode;
         inst.validationError = '';
+        if (nextMode === 'shipping') {
+            hydrateShippingFromDraft(inst);
+        }
         renderErrorBanner(inst);
         updateTriggerSummary(inst);
 
@@ -1074,6 +1103,11 @@
             inst.gpsError = '';
             inst.reference = '';
             inst.validationError = '';
+            if (inst.marker && inst.map) {
+                try { inst.map.removeLayer(inst.marker); } catch (e) {}
+                inst.marker = null;
+                try { inst.map.setView(getZonesData().center, 12); } catch (e) {}
+            }
             const refInput = inst.containerEl ? inst.containerEl.querySelector('.tph-del-ref-input') : null;
             if (refInput) refInput.value = '';
             renderDeliveryStatus(inst);

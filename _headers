@@ -4,8 +4,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval'; upgrade-insecure-requests;
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
-  X-XSS-Protection: 1; mode=block
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(self), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  X-XSS-Protection: mode=block
 
 # Regla global: HTML y páginas siempre en vivo (0 segundos de caché, revalidación continua)
 /*
@@ -27,6 +27,14 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /cart.js
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/delivery.min.js
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/delivery.js
   ! Cache-Control
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 

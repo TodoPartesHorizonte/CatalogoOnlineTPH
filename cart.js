@@ -260,7 +260,7 @@
                         <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
                     </svg>
                     <p style="margin-top: 12px; font-size: 13.5px; color: var(--text-secondary);">Tu lista de pedido está vacía</p>
-                    <span style="font-size: 12px; color: var(--text-muted); max-width: 260px;">Agrega varios repuestos para cotizar juntos, o escríbenos directo si tienes dudas de compatibilidad.</span>
+                    <span style="font-size: 12px; color: var(--text-muted); max-width: 260px;">Agrega varios repuestos para pedir juntos, o escríbenos directo si tienes dudas de compatibilidad.</span>
                     <a href="${directWaHref}" target="_blank" rel="noopener noreferrer" onclick="if(typeof trackEvent==='function')trackEvent('contacto_whatsapp',{origen:'cart_empty_direct'})" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: rgba(37, 211, 102, 0.14); border: 1px solid rgba(37, 211, 102, 0.4); color: #25d366; text-decoration: none; font-size: 13px; font-weight: 700;">
                         <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; fill: currentColor; opacity: 1;"><path d="${WA_ICON_PATH}"/></svg>
                         <span>Escribir duda por WhatsApp</span>
@@ -353,6 +353,17 @@
         const clearBtn = document.getElementById('cartClearBtn');
         if (clearBtn) {
             clearBtn.style.display = cart.length === 0 ? 'none' : 'block';
+        }
+
+        const delMount = document.getElementById('cartDeliveryMount');
+        if (delMount) {
+            delMount.style.display = cart.length === 0 ? 'none' : '';
+        }
+        if (cart.length === 0 && window.TPHDelivery && typeof window.TPHDelivery.getState === 'function') {
+            const st = window.TPHDelivery.getState('cart');
+            if (st && (st.mode || st.isExpanded)) {
+                window.TPHDelivery.reset('cart');
+            }
         }
 
         totalItemsEl.innerText = totalQty;

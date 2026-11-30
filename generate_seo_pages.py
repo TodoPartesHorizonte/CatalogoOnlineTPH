@@ -518,7 +518,8 @@ PP_JS = r"""<script>
                 if (waBtn) {
                     waBtn.dataset.pendingVariant = '0';
                     waBtn.classList.remove('pending');
-                    waBtn.querySelector('span').textContent = 'Cotizar por WhatsApp';
+                    var hasP = Number(selected.price_bs || 0) > 0;
+                    waBtn.querySelector('span').textContent = hasP ? 'Pedir por WhatsApp' : 'Consultar por WhatsApp';
                     var waBase = (origWaHref || '').split('?')[0];
                     var pTitle = (addBtn && addBtn.dataset && addBtn.dataset.pdesc) || (document.querySelector('h1') ? document.querySelector('h1').textContent.trim() : '');
                     var canonEl = document.querySelector('link[rel="canonical"]');
@@ -529,7 +530,9 @@ PP_JS = r"""<script>
                     if (selected.medida) specParts.push('Medida ' + selected.medida);
                     if (selected.brand) specParts.push('Marca ' + selected.brand);
                     var specStr = specParts.length ? ' (' + specParts.join(' / ') + ')' : '';
-                    var waMsg = '¡Hola! Me interesa consultar por el repuesto: *' + pTitle + '*' + specStr + '. Precio: ' + (selected.price_fmt || 'Consultar') + '. ¿Tienen disponibilidad inmediata?\nEnlace: ' + pUrl;
+                    var waMsg = hasP
+                        ? '¡Hola! Quiero pedir el repuesto: *' + pTitle + '*' + specStr + '. Precio: ' + selected.price_fmt + '. ¿Me confirman disponibilidad?\nEnlace: ' + pUrl
+                        : '¡Hola! Me interesa consultar por el repuesto: *' + pTitle + '*' + specStr + '. Precio: Consultar. ¿Tienen disponibilidad inmediata?\nEnlace: ' + pUrl;
                     waBtn.dataset.baseWaUrl = waBase;
                     waBtn.dataset.baseMsg = waMsg;
                     waBtn.dataset.priceBs = String(selected.price_bs || 0);
@@ -1009,8 +1012,8 @@ def generate_pages(data):
     </script>{ga_script}
     <link rel="preload" href="../assets/fonts/outfit-variable.woff2" as="font" type="font/woff2" crossorigin>
     <script defer src="../delivery_zones.js?v=1"></script>
-    <script defer src="../delivery.min.js?v=1"></script>
-    <script defer src="../cart.js?v=4"></script>
+    <script defer src="../delivery.min.js?v=2"></script>
+    <script defer src="../cart.js?v=6"></script>
     <style>
         @font-face {{
             font-family: 'Outfit';
@@ -1836,7 +1839,7 @@ def generate_pages(data):
             right: 0;
             width: 420px;
             height: 100%;
-            background: rgba(10, 10, 12, 0.75);
+            background: rgba(12, 12, 16, 0.96);
             backdrop-filter: blur(25px);
             -webkit-backdrop-filter: blur(25px);
             border-left: 1px solid var(--border-color);
@@ -1846,6 +1849,10 @@ def generate_pages(data):
             transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
         }}
         .cart-drawer.active {{
             transform: translateX(0);
@@ -1866,7 +1873,12 @@ def generate_pages(data):
             pointer-events: auto;
         }}
         .cart-header {{
-            padding: 24px;
+            position: sticky;
+            top: 0;
+            z-index: 25;
+            flex-shrink: 0;
+            background: #0e0e14;
+            padding: 20px 24px;
             border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
@@ -1915,12 +1927,12 @@ def generate_pages(data):
             box-shadow: 0 0 8px rgba(217, 83, 79, 0.4);
         }}
         .cart-body {{
-            flex-grow: 1;
-            overflow-y: auto;
-            padding: 20px;
+            flex: 0 0 auto;
+            overflow: visible;
+            padding: 16px 20px 8px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }}
         .cart-item {{
             display: flex;
@@ -2025,12 +2037,14 @@ def generate_pages(data):
             fill: currentColor;
         }}
         .cart-footer {{
-            padding: 24px;
-            border-top: 1px solid var(--border-color);
+            flex: 0 0 auto;
+            margin-top: auto;
+            padding: 10px 20px 24px;
+            border-top: none;
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            background: rgba(10, 10, 12, 0.5);
+            gap: 14px;
+            background: transparent;
         }}
         .cart-summary {{
             display: flex;
@@ -2189,7 +2203,8 @@ def generate_pages(data):
         @media (max-width: 768px) {{
             .cart-drawer {{
                 width: 100%;
-                height: 82vh;
+                height: 88vh;
+                max-height: 88dvh;
                 top: auto;
                 bottom: 0;
                 border-left: none;
@@ -2398,7 +2413,7 @@ def generate_pages(data):
                 <div class="pp-actions">
                     <a href="https://wa.me/{whatsapp_number}?text={wa_consult_msg}" class="pp-btn pp-btn-wa" target="_blank" rel="noopener noreferrer">
                         <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.455 5.703 1.456h.004c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-                        <span>Cotizar por WhatsApp</span>
+                        <span>{wa_cta_label}</span>
                     </a>
                     <button type="button" class="pp-btn pp-btn-add" id="btnAddProduct" aria-label="Añadir a la lista de pedido" data-pid="{id}" data-pdesc="{description}" data-pcat="{category}" data-pimg=".{image_path}" data-pvar="{single_variant_json}" onclick="var d=this.dataset,v=null;try{{v=d.pvar?JSON.parse(d.pvar):null}}catch(e){{}};addToCart(d.pid,d.pdesc,d.pcat,d.pimg,v)">
                         <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
@@ -2448,7 +2463,7 @@ def generate_pages(data):
             </details>
             <details>
                 <summary>¿Cómo confirmo compatibilidad del repuesto {description} con mi Isuzu?<svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></summary>
-                <p>Presiona <strong>Cotizar por WhatsApp</strong> para validar compatibilidad por año, motor, medida o código OEM junto a nuestros especialistas en Caracas.</p>
+                <p>Presiona <strong>Pedir por WhatsApp</strong> para validar compatibilidad por año, motor, medida o código OEM junto a nuestros especialistas en Caracas.</p>
             </details>
         </section>
 
@@ -2613,14 +2628,16 @@ def generate_pages(data):
         availability_str = "https://schema.org/InStock" if (not is_out_of_stock or is_promo_kit) else "https://schema.org/OutOfStock"
 
         if is_promo_kit:
+            wa_cta_label = "Armar Combo por WhatsApp"
             price_box_html = (
                 '<div class="pp-price"><div class="pp-price-row">'
                 '<span class="pp-amount combo">Combo Armable</span></div>'
                 '<div class="pp-stock" style="color: #ff8a3d;"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
                 '<span>Kit promocional configurable a tu medida</span></div></div>'
             )
-            wa_consult_msg = urllib.parse.quote(f"¡Hola! Me gustaría cotizar y armar el combo: *{desc}*. ¿Cuáles repuestos incluye y qué opciones tienen disponibles?\nEnlace: {base_url}p/{safe_filename.replace('.html', '')}")
+            wa_consult_msg = urllib.parse.quote(f"¡Hola! Me gustaría armar el combo: *{desc}*. ¿Cuáles repuestos incluye y qué opciones tienen disponibles?\nEnlace: {base_url}p/{safe_filename.replace('.html', '')}")
         elif is_out_of_stock:
+            wa_cta_label = "Consultar por WhatsApp"
             price_box_html = '<div class="pp-price"><div class="pp-price-row"><span class="pp-amount out">Agotado</span></div></div>'
             wa_consult_msg = urllib.parse.quote(f"¡Hola! Me interesa consultar por el repuesto: *{desc}*. Veo que figura agotado en su página web, ¿tienen fecha estimada de llegada o algún equivalente?\nEnlace: {base_url}p/{safe_filename.replace('.html', '')}")
         else:
@@ -2634,15 +2651,18 @@ def generate_pages(data):
             _from_lbl = '<span class="pp-from">Desde</span>' if _prices_differ else ''
             _amount_txt = formatted_price.replace('Bs. ', '', 1) if formatted_price else ''
             if _amount_txt:
+                wa_cta_label = "Pedir por WhatsApp"
                 price_box_html = (
                     '<div class="pp-price"><div class="pp-price-row">' + _from_lbl
                     + '<span class="pp-cur">Bs.</span><span class="pp-amount">' + _amount_txt + '</span></div>'
                     + '<div class="pp-stock"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>'
                     + '<span>Disponible en tienda física (Boleíta Sur)</span></div></div>'
                 )
+                wa_consult_msg = urllib.parse.quote(f"¡Hola! Quiero pedir el repuesto: *{desc}*. Precio: {price_display}. ¿Me confirman disponibilidad?\nEnlace: {base_url}p/{safe_filename.replace('.html', '')}")
             else:
+                wa_cta_label = "Consultar por WhatsApp"
                 price_box_html = '<div class="pp-price"><div class="pp-price-row"><span class="pp-amount">Consultar</span></div></div>'
-            wa_consult_msg = urllib.parse.quote(f"¡Hola! Me interesa consultar por el repuesto: *{desc}*. Precio: {price_display}. ¿Tienen disponibilidad inmediata?\nEnlace: {base_url}p/{safe_filename.replace('.html', '')}")
+                wa_consult_msg = urllib.parse.quote(f"¡Hola! Me interesa consultar por el repuesto: *{desc}*. ¿Tienen disponibilidad y precio?\nEnlace: {base_url}p/{safe_filename.replace('.html', '')}")
         
         # Construcción de textos optimizados para SEO locales y códigos OEM
         # --- TÍTULO LOCAL + OEM (Target: <= 60 chars) ---
@@ -2939,6 +2959,7 @@ def generate_pages(data):
             price_bs=price_bs_str,
             availability=availability_str,
             price_box_html=price_box_html,
+            wa_cta_label=wa_cta_label,
             wa_consult_msg=wa_consult_msg,
             related_products=related_products_html,
             review_author=review_author,
@@ -3126,7 +3147,7 @@ def generate_vehicle_pages(base_url):
                     "filter": "RODEO",
                     "card_id": "vehicle-rodeo",
                     "h1": "Repuestos para tu Isuzu Rodeo",
-                    "seo_paragraph": "Distribución de autopartes y repuestos para Isuzu Rodeo en Caracas, Venezuela. Partes de suspensión, embrague, motor y sistema de frenos de alta calidad. Escríbenos directamente por WhatsApp para consultar disponibilidad y precios al instante."
+                    "seo_paragraph": "Distribución de autopartes y repuestos para Isuzu Rodeo en Caracas, Venezuela. Partes de suspensión, embrague, motor y sistema de frenos de alta calidad. Escríbenos directamente por WhatsApp para confirmar disponibilidad al instante."
                 },
                 {
                     "filename": "repuestos-isuzu-trooper.html",
