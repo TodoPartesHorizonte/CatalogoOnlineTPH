@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TV Vitrina | TODO PARTES HORIZONTE</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon">
+  <link rel="preload" href="./assets/fonts/outfit-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('./assets/fonts/outfit-variable.woff2') format('woff2');
+    }
+    :root {
+      --bg: #0a0a0c;
+      --surface: #14141a;
+      --border: rgba(255, 255, 255, 0.08);
+      --orange: #ff6a00;
+      --orange-soft: #ff9c54;
+      --green: #25d366;
+      --text: #ffffff;
+      --muted: #9ea0a8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', Arial, sans-serif; }
+    body {
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(255, 106, 0, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(20, 20, 26, 0.85);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--orange);
+      border-radius: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+    }
+    .brand h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    .rif {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--orange-soft);
+      background: rgba(255, 106, 0, 0.14);
+      border: 1px solid rgba(255, 106, 0, 0.45);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    google-cast-launcher {
+      width: 38px;
+      height: 38px;
+      display: inline-block;
+      cursor: pointer;
+      --connected-color: #ff6a00;
+      --disconnected-color: #ffffff;
+    }
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+    .back-link:hover { color: #fff; border-color: rgba(255,255,255,0.22); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .player-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 106, 0, 0.35);
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      display: block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button.btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button.btn:active { transform: scale(0.98); }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-cast {
+      background: linear-gradient(90deg, #ff6a00, #ff8f32);
+      color: #fff;
+      flex: 1 1 240px;
+      box-shadow: 0 8px 22px rgba(255, 106, 0, 0.28);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      flex: 1 1 180px;
+    }
+    .btn-danger {
+      background: rgba(234, 67, 53, 0.16);
+      border-color: rgba(234, 67, 53, 0.45);
+      color: #ff8e83;
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: #d4d7e0;
+      line-height: 1.45;
+    }
+    .status.casting {
+      background: rgba(37, 211, 102, 0.12);
+      border-color: rgba(37, 211, 102, 0.45);
+      color: #b7f5cf;
+    }
+    .status.warn {
+      background: rgba(255, 106, 0, 0.12);
+      border-color: rgba(255, 106, 0, 0.45);
+      color: #ffd1ae;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .meta strong { color: #fff; }
+    .hidden { display: none !important; }
+
+    .cast-remote {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .empty-box {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .empty-box h2 { color: #fff; font-size: 20px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="./assets/logo.png" alt="Logo Todo Partes Horizonte">
+        <div>
+          <h1>Todo Partes Horizonte · TV</h1>
+          <span class="rif">RIF: J-50180765-5</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <google-cast-launcher id="cast-launcher" title="Transmitir al Chromecast"></google-cast-launcher>
+        <a href="./" class="back-link">Ver catálogo</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <div id="empty-state" class="empty-box hidden">
+        <h2>El carrusel TV aún no se ha generado</h2>
+        <p>En el panel administrativo de tu servidor, ve a <strong>Administrador de Catálogo</strong>, presiona <strong>«Actualizar Carrusel TV»</strong> y luego <strong>«Publicar»</strong>.</p>
+      </div>
+
+      <div id="player-area">
+        <div class="player-shell" id="player-shell">
+          <video id="tv-video" muted playsinline autoplay preload="metadata"></video>
+        </div>
+
+        <div class="controls">
+          <button id="btn-cast" class="btn btn-cast" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+            </svg>
+            Transmitir al TV (Chromecast)
+          </button>
+          <button id="btn-fullscreen" class="btn btn-secondary">
+            Pantalla Completa (Smart TV / PC)
+          </button>
+        </div>
+
+        <div id="cast-remote" class="cast-remote hidden">
+          <button id="btn-prev" class="btn btn-secondary">⏮ Capítulo anterior</button>
+          <button id="btn-next" class="btn btn-secondary">Siguiente capítulo ⏭</button>
+          <button id="btn-stop-cast" class="btn btn-danger">Detener transmisión</button>
+        </div>
+
+        <div id="status-box" class="status">Cargando capítulos del carrusel...</div>
+        <div id="meta-box" class="meta"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let manifest = null;
+    let currentChapter = 0;
+    let castReady = false;
+    let castSession = null;
+
+    const videoEl = document.getElementById('tv-video');
+    const statusBox = document.getElementById('status-box');
+    const metaBox = document.getElementById('meta-box');
+    const btnCast = document.getElementById('btn-cast');
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnStopCast = document.getElementById('btn-stop-cast');
+    const castRemote = document.getElementById('cast-remote');
+    const emptyState = document.getElementById('empty-state');
+    const playerArea = document.getElementById('player-area');
+
+    function setStatus(msg, cls = '') {
+      statusBox.textContent = msg;
+      statusBox.className = 'status' + (cls ? ' ' + cls : '');
+    }
+
+    function resolveAbsUrl(relUrl) {
+      return new URL(relUrl, window.location.href).href;
+    }
+
+    function playLocalChapter(index) {
+      if (!manifest || !manifest.chapters || !manifest.chapters.length) return;
+      currentChapter = ((index % manifest.chapters.length) + manifest.chapters.length) % manifest.chapters.length;
+      const ch = manifest.chapters[currentChapter];
+      videoEl.src = ch.url;
+      videoEl.play().catch(() => {});
+    }
+
+    videoEl.addEventListener('ended', () => {
+      playLocalChapter(currentChapter + 1);
+    });
+
+    btnFullscreen.addEventListener('click', () => {
+      const shell = document.getElementById('player-shell');
+      if (shell.requestFullscreen) {
+        shell.requestFullscreen().catch(() => {});
+      } else if (videoEl.webkitEnterFullscreen) {
+        videoEl.webkitEnterFullscreen();
+      }
+      videoEl.play().catch(() => {});
+    });
+
+    async function loadManifest() {
+      try {
+        const resp = await fetch('./tv-media/manifest.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        manifest = await resp.json();
+        if (!manifest.chapters || !manifest.chapters.length) {
+          throw new Error('Sin capítulos');
+        }
+        emptyState.classList.add('hidden');
+        playerArea.classList.remove('hidden');
+
+        const updated = manifest.generated_at ? new Date(manifest.generated_at).toLocaleString('es-VE') : '—';
+        metaBox.innerHTML =
+          `<span>Repuestos en stock: <strong>${manifest.total_products || 0}</strong></span>` +
+          `<span>Capítulos: <strong>${manifest.chapters.length}</strong></span>` +
+          `<span>Actualizado: <strong>${updated}</strong></span>`;
+
+        playLocalChapter(0);
+        updateCastButtonState();
+        setStatus('Listo para transmitir. Conecta tu teléfono o PC al Wi-Fi del Chromecast y pulsa «Transmitir al TV».');
+      } catch (e) {
+        playerArea.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+      }
+    }
+
+    function updateCastButtonState() {
+      const ready = Boolean(castReady && manifest && manifest.chapters && manifest.chapters.length);
+      btnCast.disabled = !ready;
+    }
+
+    function buildQueueItems() {
+      return manifest.chapters.map((ch, idx) => {
+        const mediaInfo = new chrome.cast.media.MediaInfo(resolveAbsUrl(ch.url), 'video/mp4');
+        mediaInfo.streamType = chrome.cast.media.StreamType.BUFFERED;
+        const md = new chrome.cast.media.GenericMediaMetadata();
+        md.title = `TODO PARTES HORIZONTE (${idx + 1}/${manifest.chapters.length})`;
+        md.subtitle = `RIF: J-50180765-5 · ${ch.products} repuestos en stock`;
+        mediaInfo.metadata = md;
+        const item = new chrome.cast.media.QueueItem(mediaInfo);
+        item.autoplay = true;
+        return item;
+      });
+    }
+
+    function startCastQueue(session) {
+      if (!session || !manifest || !manifest.chapters.length) return;
+      const items = buildQueueItems();
+      const request = new chrome.cast.media.QueueLoadRequest(items);
+      request.startIndex = 0;
+      request.repeatMode = chrome.cast.media.RepeatMode.ALL;
+
+      session.queueLoad(
+        request,
+        () => {
+          videoEl.pause();
+          castRemote.classList.remove('hidden');
+          setStatus('✅ Transmitiendo en bucle infinito en tu TV. Ya puedes bloquear o cerrar el teléfono.', 'casting');
+        },
+        (err) => {
+          setStatus('No se pudo iniciar la cola en el Chromecast: ' + (err && err.description ? err.description : JSON.stringify(err)), 'warn');
+        }
+      );
+    }
+
+    function bindCastSession(session) {
+      castSession = session;
+      if (session) {
+        castRemote.classList.remove('hidden');
+        btnCast.textContent = 'Transmitiendo en el TV';
+      } else {
+        castRemote.classList.add('hidden');
+        btnCast.innerHTML =
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+          '<path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>' +
+          '</svg> Transmitir al TV (Chromecast)';
+        videoEl.play().catch(() => {});
+      }
+    }
+
+    btnCast.addEventListener('click', () => {
+      if (!castReady) {
+        setStatus('Abre esta página en Google Chrome (Android o PC) conectado al mismo Wi-Fi del Chromecast.', 'warn');
+        return;
+      }
+      const ctx = cast.framework.CastContext.getInstance();
+      ctx.requestSession()
+        .catch((err) => {
+          if (err && err !== 'cancel') {
+            setStatus('No se pudo conectar al Chromecast. Verifica que estás en el Wi-Fi del TV.', 'warn');
+          }
+        });
+    });
+
+    btnPrev.addEventListener('click', () => {
+      const m = castSession && castSession.getSessionObj && castSession.getSessionObj().media[0];
+      if (m) m.queuePrev(() => {}, () => {});
+    });
+
+    btnNext.addEventListener('click', () => {
+      const m = castSession && castSession.getSessionObj && castSession.getSessionObj().media[0];
+      if (m) m.queueNext(() => {}, () => {});
+    });
+
+    btnStopCast.addEventListener('click', () => {
+      const ctx = cast.framework.CastContext.getInstance();
+      ctx.endCurrentSession(true);
+      bindCastSession(null);
+      setStatus('Transmisión detenida.');
+    });
+
+    window['__onGCastApiAvailable'] = function (isAvailable) {
+      if (!isAvailable || !window.cast || !window.chrome || !chrome.cast) {
+        setStatus('Tu navegador no admite el botón de Chromecast web. Usa Google Chrome en Android o PC (o Pantalla Completa en Smart TV).', 'warn');
+        return;
+      }
+      const ctx = cast.framework.CastContext.getInstance();
+      ctx.setOptions({
+        receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+        autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+      });
+      ctx.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED, (evt) => {
+        const s = ctx.getCurrentSession();
+        if (evt.sessionState === cast.framework.SessionState.SESSION_STARTED ||
+            evt.sessionState === cast.framework.SessionState.SESSION_RESUMED) {
+          bindCastSession(s);
+          if (evt.sessionState === cast.framework.SessionState.SESSION_STARTED && s) {
+            startCastQueue(s.getSessionObj());
+          }
+        } else if (evt.sessionState === cast.framework.SessionState.SESSION_ENDED) {
+          bindCastSession(null);
+          setStatus('Transmisión finalizada.');
+        }
+      });
+      castReady = true;
+      updateCastButtonState();
+    };
+
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      setTimeout(() => {
+        if (!castReady) {
+          setStatus('En iPhone/iPad los navegadores no permiten el botón Chromecast web. Abre esta página desde Google Chrome en un Android o PC conectado al Wi-Fi del TV.', 'warn');
+        }
+      }, 1500);
+    }
+
+    loadManifest();
+  </script>
+  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+</body>
+</html>

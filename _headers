@@ -69,3 +69,15 @@
   Access-Control-Allow-Origin: *
   Content-Type: application/json; charset=utf-8
   Cache-Control: public, max-age=3600
+
+# Carrusel TV para Chromecast (CORS abierto requerido por el receptor Default Media Receiver)
+/tv-media/manifest.json
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json; charset=utf-8
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/tv-media/*
+  Access-Control-Allow-Origin: *
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
