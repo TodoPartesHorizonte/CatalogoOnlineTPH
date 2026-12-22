@@ -1,0 +1,51 @@
+{
+  "version": "1797964532",
+  "generated_at": "2026-12-22T18:39:21.747456+00:00",
+  "layout": "c1",
+  "total_products": 874,
+  "slide_seconds": 6.0,
+  "chapters": [
+    {
+      "filename": "tv-part-001.mp4",
+      "url": "./tv-media/tv-part-001.mp4?v=1797964532",
+      "products": 150,
+      "duration_sec": 900.0,
+      "size_mb": 15.14
+    },
+    {
+      "filename": "tv-part-002.mp4",
+      "url": "./tv-media/tv-part-002.mp4?v=1797964532",
+      "products": 150,
+      "duration_sec": 900.0,
+      "size_mb": 15.06
+    },
+    {
+      "filename": "tv-part-003.mp4",
+      "url": "./tv-media/tv-part-003.mp4?v=1797964532",
+      "products": 150,
+      "duration_sec": 900.0,
+      "size_mb": 15.13
+    },
+    {
+      "filename": "tv-part-004.mp4",
+      "url": "./tv-media/tv-part-004.mp4?v=1797964532",
+      "products": 150,
+      "duration_sec": 900.0,
+      "size_mb": 15.33
+    },
+    {
+      "filename": "tv-part-005.mp4",
+      "url": "./tv-media/tv-part-005.mp4?v=1797964532",
+      "products": 150,
+      "duration_sec": 900.0,
+      "size_mb": 15.39
+    },
+    {
+      "filename": "tv-part-006.mp4",
+      "url": "./tv-media/tv-part-006.mp4?v=1797964532",
+      "products": 124,
+      "duration_sec": 744.0,
+      "size_mb": 12.62
+    }
+  ]
+}
